@@ -223,7 +223,11 @@ Ritha_20251SEN205_Route_Optimisation/
 │   ├── architecture/
 │   │   └── er_diagram.png
 │   ├── design/
-│   │   └── normalization.md
+│   │   ├── normalization.md
+│   │   ├── field_mapping.md
+│   │   ├── data_dictionary.md
+│   │   ├── erd.md
+│   │   └── erd.png
 │   └── business_process/
 │       ├── business_process_diagram.png
 │       └── business_process_explanation.pdf
@@ -232,31 +236,52 @@ Ritha_20251SEN205_Route_Optimisation/
 │   ├── raw/
 │   │   ├── kigali_gtfs.zip
 │   │   └── kigali_transport_survey.csv
-│   ├── processed/
-│   │   └── cleaned_transport_survey.csv
-│   └── scripts/
-│       └── data_import.sql
+│   └── processed/
+│       └── cleaned_transport_survey.csv
 │
-├── sql/
+├── database/
 │   ├── ddl/
-│   │   ├── create_tables.sql
-│   │   └── constraints.sql
+│   │   ├── 01_create_tables.sql
+│   │   ├── 02_constraints.sql
+│   │   ├── 03_indexes.sql
+│   │   └── 04_views.sql
 │   ├── dml/
-│   │   └── insert_data.sql
-│   ├── plsql/
-│   │   ├── packages.sql
-│   │   ├── procedures.sql
-│   │   ├── functions.sql
-│   │   └── cursors.sql
-│   ├── triggers/
-│   │   └── triggers.sql
-│   └── reports/
-│       └── transport_reports.sql
+│   │   ├── 05_staging_load.sql
+│   │   ├── 06_clean.sql
+│   │   └── 07_load_tables.sql
+│   └── tests/
+│       ├── 08_constraint_tests.sql
+│       ├── 09_cascade_tests.sql
+│       └── 10_validation.sql
 │
-└── innovation/
-    ├── interface_design/
-    ├── route_recommendations/
-    └── screenshots/
+├── plsql/
+│   ├── README.md
+│   ├── procedures/
+│   │   ├── 01_add_route.sql
+│   │   ├── 02_get_route_info.sql
+│   │   └── 03_update_route_status.sql
+│   ├── functions/
+│   │   ├── 01_calculate_average_wait.sql
+│   │   ├── 02_validate_agency.sql
+│   │   └── 03_get_route_stop_count.sql
+│   ├── packages/
+│   ├── analytics/
+│   └── triggers/
+│
+└── screenshots/
+    ├── task1_pdb_created.png
+    ├── task2_user_login.png
+    ├── task3_tablespaces.png
+    ├── task3_constraint_tests.png
+    ├── task4_archive_log.png
+    ├── task4_cascade_test.png
+    ├── task5_dashboard.png
+    ├── task5_tablespaces_and_dashboard.png
+    ├── task6_1_pdb_open.png
+    ├── task6_3_tablespace_details.png
+    ├── task6_4_archive_log.png
+    ├── task6_views.png
+    └── task10_validation.png
 ```
 
 ---
