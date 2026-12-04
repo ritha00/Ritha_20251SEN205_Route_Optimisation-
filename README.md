@@ -22,6 +22,26 @@
 
 ---
 
+## TABLE OF CONTENTS
+
+1. [Problem Statement](#1-problem-statement)
+2. [Project Objectives](#2-project-objectives)
+3. [Business Process Modeling (Phase I)](#3-business-process-modeling-phase-i)
+4. [Data Source and Collection Plan](#4-data-source-and-collection-plan)
+5. [Planned Database Schema (3NF Target)](#5-planned-database-schema-3nf-target)
+6. [PL/SQL Features](#6-plsql-features)
+7. [Planned Innovation](#7-planned-innovation)
+8. [GitHub Repository Structure](#8-github-repository-structure)
+9. [Phase II Deliverables](#9-phase-ii-deliverables-data-sourcing-and-normalization)
+10. [Phase III Deliverables](#10-phase-iii-deliverables-database-creation)
+11. [Phase IV Deliverables](#11-phase-iv-deliverables-tables-data-loading-validation)
+12. [Phase V Deliverables](#12-phase-v-deliverables-plsql-development)
+13. [Phase VI Deliverables](#13-phase-vi-deliverables-advanced-programming-and-auditing)
+14. [References](#14-references-apa-style)
+15. [Project Goal](#15-project-goal)
+
+---
+
 ## 1. PROBLEM STATEMENT
 
 Public transportation plays an important role in the daily lives of people in Kigali, Rwanda. However, passengers frequently experience challenges such as long bus waiting times, traffic-related delays, inconvenient routes, multiple bus transfers and difficulties identifying the most suitable journeys to their destinations.
@@ -94,116 +114,70 @@ To build a robust database, this project utilizes **real-world GTFS (General Tra
 - **Service Date Range:** February 25, 2019 – February 25, 2021 (dry conditions dataset)
 - **Format:** GTFS (`.txt` files zipped as `Kigali_GTFS.zip`)
 - **Contents:** This dataset contains real transit data for Kigali, including agencies (`agency.txt`), routes (`routes.txt`), shapes/geolocations (`shapes.txt`), schedules/frequencies (`frequencies.txt`), and fares (`fare_attributes.txt`, `fare_rules.txt`). Agencies included are Kigali Bus Services (KBS), Royal Express, and Rwanda Federation of Transport Cooperatives (RFTC).
-- **Data Volume:** Thousands of records (e.g., thousands of GPS coordinate points in `shapes.txt`, multiple route definitions, and frequency data).
-- **License:** Public use, suitable for educational purposes. The original data is produced by the Digital Transport for Africa initiative.
-- **Data Privacy:** The dataset contains no personal identifying information (PII) and is strictly related to transit infrastructure and schedules.
+- **Data Volume:** Thousands of records.
+- **License:** Public use, suitable for educational purposes.
+- **Data Privacy:** The dataset contains no personal identifying information (PII).
 
 ### 4.2 Supplementary Data Source: Kigali Public Transport Passenger Survey
 
 - **Source:** Anonymous questionnaire for passengers in Kigali.
 - **Target Size:** At least 300 valid responses.
-- **Purpose:** To populate the `SURVEY_RESPONSES` table and analyze passenger waiting times, demand, and delay frequency.
-
-### 4.3 Additional Data Sources (Contextual)
-
-- **National Institute of Statistics of Rwanda (NISR):** Reports for public transportation accessibility information.
-- **Rwanda Utilities Regulatory Authority (RURA):** Regulations for public transportation management requirements.
 
 ---
 
 ## 5. PLANNED DATABASE SCHEMA (3NF TARGET)
 
-The proposed Oracle database will contain the following main tables (derived from the raw GTFS and survey data):
+The proposed Oracle database contains the following main tables:
 
 | Table Name | Description |
 | :--- | :--- |
-| `AREAS` | Stores area names and districts (derived from route origins/destinations). |
-| `AGENCIES` | Stores transport operators (e.g., KBS, RFTC, Royal Express). |
+| `AREAS` | Stores area names and districts. |
+| `AGENCIES` | Stores transport operators (KBS, RFTC, Royal Express). |
 | `PASSENGERS` | Stores optional anonymous passenger references. |
 | `BUSES` | Stores bus identification, capacity, operator and status. |
 | `BUS_STOPS` | Stores bus stop information and geographical coordinates. |
 | `ROUTES` | Stores route information, origin, destination and estimated duration. |
-| `ROUTE_STOPS` | Connects routes with bus stops and their sequence (derived from `shapes.txt`). |
-| `BUS_SCHEDULES` | Stores bus departure and arrival schedules (derived from `frequencies.txt`). |
-| `FARES` | Stores fare prices, currency, and payment methods (derived from `fare_attributes.txt`). |
+| `ROUTE_STOPS` | Connects routes with bus stops and their sequence. |
+| `BUS_SCHEDULES` | Stores bus departure and arrival schedules. |
+| `FARES` | Stores fare prices, currency, and payment methods. |
 | `SURVEY_RESPONSES` | Stores anonymous passenger survey responses. |
 | `DELAY_REPORTS` | Stores reported transportation delays. |
 | `ROUTE_RECOMMENDATIONS` | Stores recommended journeys and transfer information. |
 
-### 5.1 Table Attributes
-
-- **AGENCIES:** (agency_id, agency_name, agency_url, agency_timezone)
-- **ROUTES:** (route_id, agency_id, route_short_name, route_long_name, route_type, route_desc)
-- **BUS_STOPS:** (stop_id, stop_name, area_id, latitude, longitude)
-- **BUS_SCHEDULES:** (trip_id, route_id, start_time, end_time, headway_secs)
-- **FARES:** (fare_id, price, currency_type, payment_method, transfers, agency_id)
-- **ROUTE_STOPS:** (route_stop_id, route_id, shape_id, latitude, longitude, sequence)
-- **SURVEY_RESPONSES:** (response_id, origin_area_id, destination_area_id, travel_period, usual_wait_time, usual_journey_time, buses_used, delay_frequency, main_delay_cause, route_convenience, recommendation_interest)
-- **DELAY_REPORTS:** (delay_id, route_id, stop_id, delay_duration, delay_cause, report_date)
-- **ROUTE_RECOMMENDATIONS:** (recommendation_id, origin_area_id, destination_area_id, route_id, estimated_duration, transfer_count, recommendation_date)
-
 ---
 
-## 6. PLANNED PL/SQL FEATURES
+## 6. PL/SQL FEATURES
 
 ### 6.1 Packages
-
-- **PKG_TRANSPORT_MANAGEMENT:** Encapsulates bus, route, bus stop and schedule management operations.
-- **PKG_PASSENGER_ANALYTICS:** Handles passenger survey analysis, waiting-time calculations and transportation demand reports.
-- **PKG_ROUTE_OPTIMIZATION:** Implements route comparison and recommendation operations using available transportation information.
+- **pkg_route_management:** Groups route procedures and functions with a private logging procedure.
 
 ### 6.2 Stored Procedures
-
-| Procedure | Function |
-| :--- | :--- |
-| `PRC_ADD_BUS` | Registers new buses in the database. |
-| `PRC_ADD_ROUTE` | Registers and manages transportation routes. |
-| `PRC_ADD_BUS_STOP` | Adds new bus stops. |
-| `PRC_ADD_SURVEY_RESPONSE` | Inserts passenger survey responses. |
-| `PRC_RECORD_DELAY` | Records reported transportation delays. |
-| `PRC_GENERATE_TRANSPORT_REPORT` | Generates transportation management reports. |
+- `prc_add_route`, `prc_get_route_info`, `prc_update_route_status`, `prc_process_routes_cursor`.
 
 ### 6.3 Functions
+- `fnc_get_average_wait`, `fnc_validate_agency`, `fnc_get_stop_count`, `fnc_is_weekday_or_holiday`.
 
-| Function | Purpose |
-| :--- | :--- |
-| `FNC_CALCULATE_AVERAGE_WAITING_TIME` | Calculates average passenger waiting time. |
-| `FNC_CALCULATE_AVERAGE_JOURNEY_TIME` | Calculates average journey duration. |
-| `FNC_COUNT_ROUTE_TRANSFERS` | Determines the number of transfers required for a journey. |
-| `FNC_GET_ROUTE_DEMAND` | Calculates passenger demand for a particular route or journey. |
-| `FNC_GET_POPULAR_DESTINATION` | Identifies the most frequently reported destination. |
-
-### 6.4 Triggers, Cursors & Views
-
-- **Triggers:** `TRG_SURVEY_DATE` (auto-date), `TRG_DELAY_DATE` (auto-date), `TRG_ROUTE_STATUS` (validates status changes).
-- **Cursors:** Explicit cursors for processing multiple passenger records and generating reports.
-- **Views:** Database views summarizing passenger demand, bus routes, and delays.
-- **Exception Handling:** PL/SQL exception handling will manage invalid records, duplicate entries, and missing information.
+### 6.4 Triggers
+- `trg_block_weekday_update` (Simple Trigger), `trg_compound_insert` (Compound Trigger).
 
 ---
 
-## 7. PLANNED INNOVATION: TRANSPORTATION MANAGEMENT AND ROUTE RECOMMENDATION
+## 7. PLANNED INNOVATION
 
 **Innovation Type:** Passenger-Based Transportation Analysis and Route Recommendation System.
 
-**Technology Stack:** Oracle Database, PL/SQL, SQL, and a selected application interface (e.g., Oracle APEX or Python/Streamlit).
+**Technology Stack:** Oracle Database, PL/SQL, SQL, and a selected application interface.
 
-### 7.1 Innovation Description
+### 7.1 Key Features
+1. **Route Recommendations:** Compare available routes and recommend convenient journeys.
+2. **Passenger Travel Analysis:** Analyze origins, destinations, and travel periods.
+3. **Waiting-Time Analysis:** Calculate average passenger waiting times.
+4. **Delay Monitoring:** Identify common reported causes of delays.
+5. **Transportation Demand Analysis:** Identify frequently reported routes.
+6. **Management Reports:** Generate reports to support decision-making.
 
-The proposed innovation is a centralized transportation management system designed around the public transportation needs of Kigali. It will combine GTFS route data, passenger survey information, available schedules, and transportation delay analysis to support convenient journey planning and better transport management.
-
-### 7.2 Key Features
-
-1. **Route Recommendations:** Compare available routes and recommend convenient journeys based on estimated journey duration and bus transfers.
-2. **Passenger Travel Analysis:** Analyze passenger origins, destinations, and travel periods.
-3. **Waiting-Time Analysis:** Calculate and analyze average passenger waiting times.
-4. **Delay Monitoring:** Identify common reported causes and patterns of transportation delays.
-5. **Transportation Demand Analysis:** Identify frequently reported routes and popular destinations.
-6. **Management Reports:** Generate useful reports to support transport planning and decision-making.
-
-### 7.3 Future Enhancements
-
-Real-time traffic monitoring and live vehicle tracking may be considered future enhancements if reliable data sources and integrations become available.
+### 7.2 Future Enhancements
+Real-time traffic monitoring and live vehicle tracking.
 
 ---
 
@@ -228,11 +202,13 @@ Ritha_20251SEN205_Route_Optimisation/
 │   │   ├── data_dictionary.md
 │   │   ├── erd.md
 │   │   └── erd.png
-│   └── business_process/
-│       ├── business_process_diagram.png
-│       └── business_process_explanation.pdf
+│   ├── business_process/
+│   │   ├── business_process_diagram.png
+│   │   └── business_process_explanation.pdf
+│   └── phase6_report.pdf
 │
 ├── data/
+│   ├── dataset_card.md
 │   ├── raw/
 │   │   ├── kigali_gtfs.zip
 │   │   └── kigali_transport_survey.csv
@@ -240,6 +216,8 @@ Ritha_20251SEN205_Route_Optimisation/
 │       └── cleaned_transport_survey.csv
 │
 ├── database/
+│   ├── setup/
+│   │   └── 01 to 05 scripts
 │   ├── ddl/
 │   │   ├── 01_create_tables.sql
 │   │   ├── 02_constraints.sql
@@ -259,14 +237,30 @@ Ritha_20251SEN205_Route_Optimisation/
 │   ├── procedures/
 │   │   ├── 01_add_route.sql
 │   │   ├── 02_get_route_info.sql
-│   │   └── 03_update_route_status.sql
+│   │   ├── 03_update_route_status.sql
+│   │   └── 04_process_routes_cursor.sql
 │   ├── functions/
 │   │   ├── 01_calculate_average_wait.sql
 │   │   ├── 02_validate_agency.sql
 │   │   └── 03_get_route_stop_count.sql
 │   ├── packages/
+│   │   └── 01_pkg_route_management.sql
 │   ├── analytics/
+│   │   └── 01_window_functions.sql
 │   └── triggers/
+│       ├── 01_audit_tables.sql
+│       ├── 02_check_weekday.sql
+│       └── 03_triggers.sql
+│
+├── queries/
+│   └── audit_log_queries.sql
+│
+├── tests/
+│   └── transaction_tests.sql
+│
+├── trace/
+│   ├── trace1.txt
+│   └── trace2.txt
 │
 └── screenshots/
     ├── task1_pdb_created.png
@@ -277,34 +271,85 @@ Ritha_20251SEN205_Route_Optimisation/
     ├── task4_cascade_test.png
     ├── task5_dashboard.png
     ├── task5_tablespaces_and_dashboard.png
+    ├── task5_cursor_bulk.png
+    ├── task5_functions_tests.png
+    ├── task5_window_functions.png
+    ├── task5_transactions.png
     ├── task6_1_pdb_open.png
     ├── task6_3_tablespace_details.png
     ├── task6_4_archive_log.png
     ├── task6_views.png
+    ├── task6_audit_log.png
+    ├── task6_tkprof.png
+    ├── task6_sqli.png
+    ├── task6_access_control.png
     └── task10_validation.png
 ```
 
 ---
 
-## 8. REFERENCES (APA STYLE)
+## 9. PHASE II DELIVERABLES (DATA SOURCING AND NORMALIZATION)
 
-1. Mutambuka, A. (2022). *Queue and waiting time in public transport management: Case study: Rwanda Federation Transport Cooperative (RFTC).* Master's dissertation, University of Rwanda.
-
-2. Mizero, J. (2025). *Assessment of scheduled bus operations and its feasibility in the city of Kigali: Case study line 203.* Master's dissertation, University of Rwanda.
-
-3. National Institute of Statistics of Rwanda. (2025). *EICV7 thematic report: Utilities and amenities 2023/24.*
-
-4. Digital Transport for Africa. (2024). *GTFS: Kigali* [Dataset]. TUMI Datahub.
-
-5. ECOFLEET SOLUTIONS. (n.d.). *Bisi* [Mobile application]. Google Play.
-
-6. Rwanda Utilities Regulatory Authority. (2021). *Regulation No. 010/R/TLTPT/TRANS/RURA/2021 governing public transport bus services.*
+- **Dataset Card:** `data/dataset_card.md`
+- **Normalization:** `docs/design/normalization.md`
+- **Field Mapping:** `docs/design/field_mapping.md`
+- **Data Dictionary:** `docs/design/data_dictionary.md`
+- **Logical ERD:** `docs/design/erd.png` and `docs/design/erd.md`
 
 ---
 
-## 9. PROJECT GOAL
+## 10. PHASE III DELIVERABLES (DATABASE CREATION)
+
+- **SQL Scripts:** `database/setup/` (01 to 05 scripts)
+- **PDB Name:** `B_20251SEN205_ritha_route_optimisation_db`
+- **Admin User:** `Ritha`
+- **Tablespaces:** `ROUTE_DATA` (100M), `ROUTE_IDX` (50M), `ROUTE_TEMP` (50M)
+- **Screenshots:** `screenshots/` folder contains evidence.
+- **EM Express / Task 5 Note:** SQL Developer was used to show the tablespace information, as permitted by the Phase III instructions.
+
+---
+
+## 11. PHASE IV DELIVERABLES (TABLES, DATA LOADING, VALIDATION)
+
+- **DDL Scripts:** `database/ddl/` (01 to 04 scripts)
+- **DML Scripts:** `database/dml/` (05 to 07 scripts)
+- **Test Scripts:** `database/tests/` (08 to 10 scripts)
+- **Screenshots:** Constraint tests, cascade tests, views, and data validation screenshots are in the `screenshots/` folder.
+
+---
+
+## 12. PHASE V DELIVERABLES (PL/SQL DEVELOPMENT)
+
+- **Design Answers:** `plsql/README.md`
+- **Procedures:** `plsql/procedures/` (01 to 04 scripts)
+- **Functions:** `plsql/functions/` (01 to 03 scripts)
+- **Packages:** `plsql/packages/01_pkg_route_management.sql`
+- **Analytics (Window Functions):** `plsql/analytics/01_window_functions.sql`
+- **Test Scripts:** `tests/` (`transaction_tests.sql`)
+
+---
+
+## 13. PHASE VI DELIVERABLES (ADVANCED PROGRAMMING AND AUDITING)
+
+- **Triggers & Functions:** `plsql/triggers/` (01 to 03 scripts)
+- **Audit Log Queries:** `queries/audit_log_queries.sql`
+- **SQL Trace / TKPROF:** `trace/` folder (`trace1.txt` and `trace2.txt`)
+- **Phase VI Report:** `docs/phase6_report.pdf`
+- **Screenshots:** Evidence of weekday denial, weekend allowance, holiday denial, audit log, TKPROF comparison, SQL injection test, and access control denial are in the `screenshots/` folder.
+
+---
+
+## 14. REFERENCES (APA STYLE)
+
+1. Mutambuka, A. (2022). *Queue and waiting time in public transport management: Case study: Rwanda Federation Transport Cooperative (RFTC)* [Master's dissertation, University of Rwanda].
+2. Mizero, J. (2025). *Assessment of scheduled bus operations and its feasibility in the city of Kigali: Case study line 203* [Master's dissertation, University of Rwanda].
+3. National Institute of Statistics of Rwanda. (2025). *EICV7 thematic report: Utilities and amenities 2023/24*.
+4. Digital Transport for Africa. (2024). *GTFS: Kigali* [Dataset]. Mobility Database. https://mobilitydatabase.org/feeds/gtfs/mdb-1961
+5. ECOFLEET SOLUTIONS. (n.d.). *Bisi* [Mobile application]. Google Play.
+6. Rwanda Utilities Regulatory Authority. (2021). *Regulation No. 010/R/TLTPT/TRANS/RURA/2021 governing public transport bus services*.
+
+---
+
+## 15. PROJECT GOAL
 
 The ultimate goal of this project is to develop a reliable, organized and data-driven public transportation management system that helps passengers make better travel decisions while supporting efficient transportation planning and management in Kigali, Rwanda.
-
----
-
