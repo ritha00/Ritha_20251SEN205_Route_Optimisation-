@@ -32,8 +32,9 @@ CREATE OR REPLACE TRIGGER trg_compound_insert
 FOR INSERT ON routes
 COMPOUND TRIGGER
 
+    v_day_type VARCHAR2(20); -- Declare variable at the top level
+
     BEFORE STATEMENT IS
-        v_day_type VARCHAR2(20);
     BEGIN
         v_day_type := fnc_is_weekday_or_holiday(SYSDATE);
         
