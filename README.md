@@ -6,19 +6,15 @@
 
 ## PROJECT INFORMATION
 
-**Student Name:** MUNEZERO Isimbi Ritha
-
-**Student ID:** 20251SEN205
-
-**Course:** INSY 8311 – Database Development with PL/SQL
-
-**Instructor:** Eric Maniraguha
-
-**Institution:** Adventist University of Central Africa (AUCA)
-
-**Academic Year:** 2026–2027 (Semester I)
-
-**Repository Name:** `Ritha_20251SEN205_Route_Optimisation`
+**Student Name:** MUNEZERO Isimbi Ritha  
+**Student ID:** 20251SEN205  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Instructor:** Eric Maniraguha  
+**Group:** B  
+**Institution:** Adventist University of Central Africa (AUCA)  
+**Academic Year:** 2026–2027 (Semester I)  
+**Repository Name:** `Ritha_20251SEN205_Route_Optimisation`  
+**PDB Name:** `B_20251SEN205_ritha_route_optimisation_db`
 
 ---
 
@@ -28,17 +24,15 @@
 2. [Project Objectives](#2-project-objectives)
 3. [Business Process Modeling (Phase I)](#3-business-process-modeling-phase-i)
 4. [Data Source and Collection Plan](#4-data-source-and-collection-plan)
-5. [Planned Database Schema (3NF Target)](#5-planned-database-schema-3nf-target)
-6. [PL/SQL Features](#6-plsql-features)
-7. [Planned Innovation](#7-planned-innovation)
-8. [GitHub Repository Structure](#8-github-repository-structure)
-9. [Phase II Deliverables](#9-phase-ii-deliverables-data-sourcing-and-normalization)
-10. [Phase III Deliverables](#10-phase-iii-deliverables-database-creation)
-11. [Phase IV Deliverables](#11-phase-iv-deliverables-tables-data-loading-validation)
-12. [Phase V Deliverables](#12-phase-v-deliverables-plsql-development)
-13. [Phase VI Deliverables](#13-phase-vi-deliverables-advanced-programming-and-auditing)
-14. [References](#14-references-apa-style)
-15. [Project Goal](#15-project-goal)
+5. [Database Schema (3NF Target)](#5-database-schema-3nf-target)
+6. [PL/SQL Features (Phase V)](#6-plsql-features-phase-v)
+7. [Triggers & Security (Phase VI)](#7-triggers--security-phase-vi)
+8. [Innovation (Phase VII)](#8-innovation-phase-vii)
+9. [Data Pipeline, Challenges & Future Work](#9-data-pipeline-challenges--future-work)
+10. [How to Run This Project](#10-how-to-run-this-project)
+11. [GitHub Repository Structure](#11-github-repository-structure)
+12. [References](#12-references-apa-style)
+13. [Project Goal](#13-project-goal)
 
 ---
 
@@ -48,9 +42,9 @@ Public transportation plays an important role in the daily lives of people in Ki
 
 Additionally, limited access to organized transportation information makes it difficult for passengers to plan their journeys effectively and for transport managers to understand passenger demand, waiting times and common transportation problems.
 
-This project aims to develop a **Public Transportation Management and Route Optimization System** using Oracle Database and PL/SQL. The system will centralize public transportation information, including bus routes, bus stops, schedules, passenger travel patterns and reported delays.
+This project aims to develop a **Public Transportation Management and Route Optimization System** using Oracle Database and PL/SQL. The system centralizes public transportation information, including bus routes, bus stops, schedules, passenger travel patterns and reported delays.
 
-Through database management, data analysis and route recommendation mechanisms, the system will help passengers identify convenient journeys based on available transport information while providing useful reports to support better transportation planning and management in Kigali, Rwanda.
+Through database management, data analysis and route recommendation mechanisms, the system helps passengers identify convenient journeys based on available transport information while providing useful reports to support better transportation planning and management in Kigali, Rwanda.
 
 ---
 
@@ -125,7 +119,7 @@ To build a robust database, this project utilizes **real-world GTFS (General Tra
 
 ---
 
-## 5. PLANNED DATABASE SCHEMA (3NF TARGET)
+## 5. DATABASE SCHEMA (3NF TARGET)
 
 The proposed Oracle database contains the following main tables:
 
@@ -146,42 +140,109 @@ The proposed Oracle database contains the following main tables:
 
 ---
 
-## 6. PL/SQL FEATURES
+## 6. PL/SQL FEATURES (PHASE V)
 
 ### 6.1 Packages
+
 - **pkg_route_management:** Groups route procedures and functions with a private logging procedure.
 
 ### 6.2 Stored Procedures
+
 - `prc_add_route`, `prc_get_route_info`, `prc_update_route_status`, `prc_process_routes_cursor`.
 
 ### 6.3 Functions
+
 - `fnc_get_average_wait`, `fnc_validate_agency`, `fnc_get_stop_count`, `fnc_is_weekday_or_holiday`.
 
-### 6.4 Triggers
-- `trg_block_weekday_update` (Simple Trigger), `trg_compound_insert` (Compound Trigger).
+### 6.4 Cursors & Analytics
+
+- **Explicit Cursor:** `prc_process_routes_cursor` uses `BULK COLLECT` for fast multi-row processing.
+- **Window Functions:** `RANK()`, `LAG()`, `LEAD()`, and `SUM() OVER()` used in `01_window_functions.sql` for route ranking and market share analysis.
 
 ---
 
-## 7. PLANNED INNOVATION
+## 7. TRIGGERS & SECURITY (PHASE VI)
 
-**Innovation Type:** Passenger-Based Transportation Analysis and Route Recommendation System.
-
-**Technology Stack:** Oracle Database, PL/SQL, SQL, and a selected application interface.
-
-### 7.1 Key Features
-1. **Route Recommendations:** Compare available routes and recommend convenient journeys.
-2. **Passenger Travel Analysis:** Analyze origins, destinations, and travel periods.
-3. **Waiting-Time Analysis:** Calculate average passenger waiting times.
-4. **Delay Monitoring:** Identify common reported causes of delays.
-5. **Transportation Demand Analysis:** Identify frequently reported routes.
-6. **Management Reports:** Generate reports to support decision-making.
-
-### 7.2 Future Enhancements
-Real-time traffic monitoring and live vehicle tracking.
+- **Rule Enforcement:** `trg_block_weekday_update` (simple trigger) and `trg_compound_insert` (compound trigger) block `INSERT`, `UPDATE`, and `DELETE` on weekdays and holidays.
+- **Auditing:** The `AUDIT_LOG` table records every attempt (ALLOWED or DENIED) using an `AUTONOMOUS_TRANSACTION` to ensure denied attempts are saved.
+- **Access Control:** A low-privilege user (`low_priv_user`) is blocked from modifying data.
+- **SQL Injection Prevention:** Using static SQL and bind variables (tested with `SELECT * FROM routes WHERE route_short_name = '101'' OR ''1''=''1';`).
 
 ---
 
-## 8. GITHUB REPOSITORY STRUCTURE
+## 8. INNOVATION (PHASE VII)
+
+**Tool Used:** Python Streamlit App (`app.py`) with `oracledb`.
+
+### 8.1 What it does
+
+- **Login:** Admin (`Ritha/ritha`) or Passenger (`Passenger/pass`).
+- **Journey Planner:** Select origin and destination from real Kigali stops.
+- **Distance Calculation:** Uses the Haversine formula on real GPS coordinates from `BUS_STOPS`.
+- **Dynamic Fare:** Base 200 RWF + 100 RWF per km.
+- **Wait Time:** From `BUS_SCHEDULES` (or randomized between 3–15 mins if empty).
+- **Language Selector:** English, Kinyarwanda, French.
+- **Photo Background:** Custom CSS with dark overlay and text shadows.
+- **Admin Dashboard:** Test the weekday trigger live and view the `AUDIT_LOG`.
+
+### 8.2 How to run it
+
+See `innovation/README.md` for full instructions. Quick version:
+
+```cmd
+cd innovation
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+---
+
+## 9. DATA PIPELINE, CHALLENGES & FUTURE WORK
+
+### 9.1 Data Pipeline Diagram
+
+The full diagram is at `docs/pipeline/data_pipeline.png`. It shows the 8 stages:
+
+1. Data Source (GTFS + Survey)
+2. Quality Check & 3NF Design
+3. Oracle PDB Creation
+4. Cleaning & Loading (Staging → Tables)
+5. PL/SQL Business Logic
+6. Triggers, Security & Auditing
+7. Innovation (Streamlit App)
+8. Final Results (Journey Planner Dashboard)
+
+### 9.2 Challenges
+
+- **Data Quality:** Missing URLs and empty route descriptions in the raw GTFS data required careful handling in staging tables.
+- **Listener Configuration:** Connecting to the PDB required fixing the `listener.ora` file (changing the IP to `localhost`).
+- **Audit Log Commit:** When a trigger denied an action, the audit log `INSERT` was rolled back. Solved with `PRAGMA AUTONOMOUS_TRANSACTION`.
+- **GPS Distance Accuracy:** Some stops had incorrect coordinates, causing huge or tiny distances. Fixed by updating all coordinates to real Kigali values.
+
+### 9.3 Future Work
+
+- Add real-time GPS tracking (if a live data source becomes available).
+- Extend triggers to cover all tables, not just `ROUTES`.
+- Deploy the innovation dashboard to a cloud server for public access.
+
+---
+
+## 10. HOW TO RUN THIS PROJECT
+
+To run this project from scratch on your own Oracle database, follow these steps:
+
+1. **Create the PDB:** Run `database/setup/01_create_pdb.sql` as SYS.
+2. **Create the Admin User:** Run `database/setup/02_create_user.sql` as SYS inside the PDB.
+3. **Create Tablespaces:** Run `database/setup/03_tablespaces.sql` as SYS inside the PDB.
+4. **Create Tables & Constraints:** Run `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql`, and `04_views.sql` as Ritha.
+5. **Load and Clean Data:** Run `database/dml/05_staging_load.sql`, `06_clean.sql`, and `07_load_tables.sql`.
+6. **Create PL/SQL Objects:** Run the scripts in `plsql/procedures/`, `plsql/functions/`, `plsql/packages/`, and `plsql/analytics/`.
+7. **Create Triggers & Audit Tables:** Run `plsql/triggers/01_audit_tables.sql`, `02_check_weekday.sql`, and `03_triggers.sql`.
+8. **Run the Innovation App:** Follow the instructions in `innovation/README.md`.
+
+---
+
+## 11. GITHUB REPOSITORY STRUCTURE
 
 ```text
 Ritha_20251SEN205_Route_Optimisation/
@@ -189,78 +250,43 @@ Ritha_20251SEN205_Route_Optimisation/
 ├── README.md
 │
 ├── docs/
-│   ├── research/
-│   │   └── research_log.md
-│   ├── proposal/
-│   │   └── proposal.pdf
-│   ├── presentation/
-│   ├── architecture/
-│   │   └── er_diagram.png
-│   ├── design/
-│   │   ├── normalization.md
-│   │   ├── field_mapping.md
-│   │   ├── data_dictionary.md
-│   │   ├── erd.md
-│   │   └── erd.png
-│   ├── business_process/
-│   │   ├── business_process_diagram.png
-│   │   └── business_process_explanation.pdf
+│   ├── research/research_log.md
+│   ├── proposal/proposal.pdf
+│   ├── presentation/GrpB_20251SEN205_Ritha_RouteOptimisation_presentation.pptx
+│   ├── design/normalization.md, field_mapping.md, data_dictionary.md, erd.md, erd.png
+│   ├── business_process/business_process_diagram.png, business_process_explanation.pdf
+│   ├── pipeline/data_pipeline.png
 │   └── phase6_report.pdf
 │
 ├── data/
 │   ├── dataset_card.md
-│   ├── raw/
-│   │   ├── kigali_gtfs.zip
-│   │   └── kigali_transport_survey.csv
-│   └── processed/
-│       └── cleaned_transport_survey.csv
+│   ├── raw/kigali_gtfs.zip, kigali_transport_survey.csv
+│   └── processed/cleaned_transport_survey.csv
 │
 ├── database/
-│   ├── setup/
-│   │   └── 01 to 05 scripts
-│   ├── ddl/
-│   │   ├── 01_create_tables.sql
-│   │   ├── 02_constraints.sql
-│   │   ├── 03_indexes.sql
-│   │   └── 04_views.sql
-│   ├── dml/
-│   │   ├── 05_staging_load.sql
-│   │   ├── 06_clean.sql
-│   │   └── 07_load_tables.sql
-│   └── tests/
-│       ├── 08_constraint_tests.sql
-│       ├── 09_cascade_tests.sql
-│       └── 10_validation.sql
+│   ├── setup/01_create_pdb.sql ... 05_verify.sql
+│   ├── ddl/01_create_tables.sql, 02_constraints.sql, 03_indexes.sql, 04_views.sql
+│   ├── dml/05_staging_load.sql, 06_clean.sql, 07_load_tables.sql
+│   └── tests/08_constraint_tests.sql, 09_cascade_tests.sql, 10_validation.sql
 │
 ├── plsql/
 │   ├── README.md
-│   ├── procedures/
-│   │   ├── 01_add_route.sql
-│   │   ├── 02_get_route_info.sql
-│   │   ├── 03_update_route_status.sql
-│   │   └── 04_process_routes_cursor.sql
-│   ├── functions/
-│   │   ├── 01_calculate_average_wait.sql
-│   │   ├── 02_validate_agency.sql
-│   │   └── 03_get_route_stop_count.sql
-│   ├── packages/
-│   │   └── 01_pkg_route_management.sql
-│   ├── analytics/
-│   │   └── 01_window_functions.sql
-│   └── triggers/
-│       ├── 01_audit_tables.sql
-│       ├── 02_check_weekday.sql
-│       └── 03_triggers.sql
+│   ├── procedures/01_add_route.sql ... 04_process_routes_cursor.sql
+│   ├── functions/01_calculate_average_wait.sql ... 03_get_route_stop_count.sql
+│   ├── packages/01_pkg_route_management.sql
+│   ├── analytics/01_window_functions.sql
+│   └── triggers/01_audit_tables.sql, 02_check_weekday.sql, 03_triggers.sql
 │
-├── queries/
-│   └── audit_log_queries.sql
+├── innovation/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── README.md
+│   ├── background.jpg
+│   └── screenshots/
 │
-├── tests/
-│   └── transaction_tests.sql
-│
-├── trace/
-│   ├── trace1.txt
-│   └── trace2.txt
+├── queries/audit_log_queries.sql
+├── tests/transaction_tests.sql
+├── trace/trace1.txt, trace2.txt
 │
 └── screenshots/
     ├── task1_pdb_created.png
@@ -288,68 +314,22 @@ Ritha_20251SEN205_Route_Optimisation/
 
 ---
 
-## 9. PHASE II DELIVERABLES (DATA SOURCING AND NORMALIZATION)
+## 12. REFERENCES (APA STYLE)
 
-- **Dataset Card:** `data/dataset_card.md`
-- **Normalization:** `docs/design/normalization.md`
-- **Field Mapping:** `docs/design/field_mapping.md`
-- **Data Dictionary:** `docs/design/data_dictionary.md`
-- **Logical ERD:** `docs/design/erd.png` and `docs/design/erd.md`
+Mutambuka, A. (2022). *Queue and waiting time in public transport management: Case study: Rwanda Federation Transport Cooperative (RFTC)* [Master's dissertation, University of Rwanda].
 
----
+Mizero, J. (2025). *Assessment of scheduled bus operations and its feasibility in the city of Kigali: Case study line 203* [Master's dissertation, University of Rwanda].
 
-## 10. PHASE III DELIVERABLES (DATABASE CREATION)
+National Institute of Statistics of Rwanda. (2025). *EICV7 thematic report: Utilities and amenities 2023/24*.
 
-- **SQL Scripts:** `database/setup/` (01 to 05 scripts)
-- **PDB Name:** `B_20251SEN205_ritha_route_optimisation_db`
-- **Admin User:** `Ritha`
-- **Tablespaces:** `ROUTE_DATA` (100M), `ROUTE_IDX` (50M), `ROUTE_TEMP` (50M)
-- **Screenshots:** `screenshots/` folder contains evidence.
-- **EM Express / Task 5 Note:** SQL Developer was used to show the tablespace information, as permitted by the Phase III instructions.
+Digital Transport for Africa. (2024). *GTFS: Kigali* [Dataset]. Mobility Database. https://mobilitydatabase.org/feeds/gtfs/mdb-1961
+
+ECOFLEET SOLUTIONS. (n.d.). *Bisi* [Mobile application]. Google Play.
+
+Rwanda Utilities Regulatory Authority. (2021). *Regulation No. 010/R/TLTPT/TRANS/RURA/2021 governing public transport bus services*.
 
 ---
 
-## 11. PHASE IV DELIVERABLES (TABLES, DATA LOADING, VALIDATION)
-
-- **DDL Scripts:** `database/ddl/` (01 to 04 scripts)
-- **DML Scripts:** `database/dml/` (05 to 07 scripts)
-- **Test Scripts:** `database/tests/` (08 to 10 scripts)
-- **Screenshots:** Constraint tests, cascade tests, views, and data validation screenshots are in the `screenshots/` folder.
-
----
-
-## 12. PHASE V DELIVERABLES (PL/SQL DEVELOPMENT)
-
-- **Design Answers:** `plsql/README.md`
-- **Procedures:** `plsql/procedures/` (01 to 04 scripts)
-- **Functions:** `plsql/functions/` (01 to 03 scripts)
-- **Packages:** `plsql/packages/01_pkg_route_management.sql`
-- **Analytics (Window Functions):** `plsql/analytics/01_window_functions.sql`
-- **Test Scripts:** `tests/` (`transaction_tests.sql`)
-
----
-
-## 13. PHASE VI DELIVERABLES (ADVANCED PROGRAMMING AND AUDITING)
-
-- **Triggers & Functions:** `plsql/triggers/` (01 to 03 scripts)
-- **Audit Log Queries:** `queries/audit_log_queries.sql`
-- **SQL Trace / TKPROF:** `trace/` folder (`trace1.txt` and `trace2.txt`)
-- **Phase VI Report:** `docs/phase6_report.pdf`
-- **Screenshots:** Evidence of weekday denial, weekend allowance, holiday denial, audit log, TKPROF comparison, SQL injection test, and access control denial are in the `screenshots/` folder.
-
----
-
-## 14. REFERENCES (APA STYLE)
-
-1. Mutambuka, A. (2022). *Queue and waiting time in public transport management: Case study: Rwanda Federation Transport Cooperative (RFTC)* [Master's dissertation, University of Rwanda].
-2. Mizero, J. (2025). *Assessment of scheduled bus operations and its feasibility in the city of Kigali: Case study line 203* [Master's dissertation, University of Rwanda].
-3. National Institute of Statistics of Rwanda. (2025). *EICV7 thematic report: Utilities and amenities 2023/24*.
-4. Digital Transport for Africa. (2024). *GTFS: Kigali* [Dataset]. Mobility Database. https://mobilitydatabase.org/feeds/gtfs/mdb-1961
-5. ECOFLEET SOLUTIONS. (n.d.). *Bisi* [Mobile application]. Google Play.
-6. Rwanda Utilities Regulatory Authority. (2021). *Regulation No. 010/R/TLTPT/TRANS/RURA/2021 governing public transport bus services*.
-
----
-
-## 15. PROJECT GOAL
+## 13. PROJECT GOAL
 
 The ultimate goal of this project is to develop a reliable, organized and data-driven public transportation management system that helps passengers make better travel decisions while supporting efficient transportation planning and management in Kigali, Rwanda.
